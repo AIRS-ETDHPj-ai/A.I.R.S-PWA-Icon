@@ -22,5 +22,18 @@
 <body>
   <!-- Sistem KKM Tuan Dipanggil Secara Tersembunyi (Ghaib) -->
   <iframe src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOznX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"></iframe>
+
+  <!-- TAMBAHAN WAJIB: Pendaftaran Service Worker untuk membolehkan fungsi Install (PWA) -->
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js').then(function(registration) {
+          console.log('ServiceWorker berjaya didaftarkan.');
+        }).catch(function(err) {
+          console.log('ServiceWorker gagal didaftarkan: ', err);
+        });
+      });
+    }
+  </script>
 </body>
 </html>
