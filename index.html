@@ -4,105 +4,24 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>A.I.R.S Asthma Bay</title>
-
-  <!-- Pautan ke Manifest & Ikon di GitHub -->
-  <link id="manifest-link" rel="manifest" href="manifest.json">
-  <meta id="meta-theme-color" name="theme-color" content="#0277bd">
-  <meta name="mobile-web-app-capable" content="yes">
+  
+  <!-- Pautan ke Manifest & Ikon Tuan di GitHub -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0277bd">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="A.I.R.S">
-  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="A.I.R.S 192.png">
+  <link rel="apple-touch-icon" href="A.I.R.S 192.png">
 
-  <!-- CSS Untuk Membuang Sempadan Iframe & Tema Malam Automatik -->
+  <!-- CSS Untuk Membuang Sempadan Iframe -->
   <style>
-    body, html {
-      margin: 0;
-      padding: 0;
-      height: 100%;
-      overflow: hidden;
-      background-color: #ffffff;
-      transition: background-color 0.25s ease;
-    }
-    body.airs-dark-mode {
-      background-color: #141218;
-    }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
+    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background-color: #ffffff; }
+    iframe { width: 100%; height: 100%; border: none; }
   </style>
-
-  <script>
-    (function() {
-      function adalahWaktuMalam() {
-        var jam = new Date().getHours();
-        return (jam >= 19 || jam < 7);
-      }
-
-      function selaraskanModMalam() {
-        var malam = adalahWaktuMalam();
-        document.body.classList.toggle("airs-dark-mode", malam);
-
-        var metaTheme = document.getElementById("meta-theme-color");
-        if (metaTheme) {
-          metaTheme.setAttribute("content", malam ? "#381e72" : "#0277bd");
-        }
-
-        var appleIcon = document.getElementById("apple-touch-icon-link");
-        if (appleIcon) {
-          appleIcon.setAttribute("href", malam ? "AIRS_Dark 192.png" : "A.I.R.S 192.png");
-        }
-
-        var manifestLink = document.getElementById("manifest-link");
-        if (manifestLink) {
-          if (malam) {
-            var manifestGelap = {
-              "name": "Sistem Pemantauan Asthma Bay ETD",
-              "short_name": "A.I.R.S",
-              "start_url": "./",
-              "display": "standalone",
-              "background_color": "#141218",
-              "theme_color": "#381e72",
-              "icons": [
-                {
-                  "src": "AIRS_Dark 192.png",
-                  "sizes": "192x192",
-                  "type": "image/png"
-                },
-                {
-                  "src": "AIRS_Dark 512.png",
-                  "sizes": "512x512",
-                  "type": "image/png"
-                }
-              ]
-            };
-            if (manifestLink.dataset.blobUrl) {
-              URL.revokeObjectURL(manifestLink.dataset.blobUrl);
-            }
-            var blobUrl = URL.createObjectURL(
-              new Blob([JSON.stringify(manifestGelap)], { type: "application/json" })
-            );
-            manifestLink.dataset.blobUrl = blobUrl;
-            manifestLink.setAttribute("href", blobUrl);
-          } else {
-            manifestLink.setAttribute("href", "manifest.json");
-          }
-        }
-      }
-
-      window.addEventListener("DOMContentLoaded", selaraskanModMalam);
-      document.addEventListener("visibilitychange", function() {
-        if (!document.hidden) selaraskanModMalam();
-      });
-    })();
-  </script>
 </head>
 <body>
-  <!-- Sistem KKM Dipanggil Secara Tersembunyi (Ghaib) -->
-  <iframe src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"></iframe>
+  <!-- Sistem KKM Tuan Dipanggil Secara Tersembunyi (Ghaib) -->
+  <iframe src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOznX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"></iframe>
 
   <!-- TAMBAHAN WAJIB: Pendaftaran Service Worker untuk membolehkan fungsi Install (PWA) -->
   <script>
