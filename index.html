@@ -17,7 +17,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="A.I.R.S">
 
-  <!-- CSS Untuk Iframe, Tema Malam Automatik & Fallback Buka Terus -->
+  <!-- CSS Untuk Iframe, Tema Malam Automatik & Panel Buka Sistem A.I.R.S -->
   <style>
     html, body {
       margin: 0;
@@ -40,74 +40,90 @@
       border: none;
       display: block;
     }
-    #fallback-panel {
-      display: none;
+    #launch-panel {
       position: fixed;
       inset: 0;
-      z-index: 20;
+      z-index: 30;
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 24px;
       box-sizing: border-box;
-      background: inherit;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(6px);
+      transition: opacity 0.2s ease, visibility 0.2s ease;
     }
-    #fallback-panel.visible {
-      display: flex;
+    body.airs-dark-mode #launch-panel {
+      background: rgba(20, 18, 24, 0.96);
     }
-    .fallback-card {
+    #launch-panel.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .launch-card {
       max-width: 440px;
       width: 100%;
-      padding: 24px;
-      border-radius: 18px;
-      background: rgba(255, 255, 255, 0.92);
-      border: 1px solid rgba(103, 80, 164, 0.2);
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+      padding: 26px 24px;
+      border-radius: 20px;
+      background: #f8f5fc;
+      border: 1px solid rgba(103, 80, 164, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
       text-align: center;
     }
-    body.airs-dark-mode .fallback-card {
-      background: rgba(29, 27, 32, 0.95);
-      border-color: rgba(208, 188, 255, 0.22);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    body.airs-dark-mode .launch-card {
+      background: #1d1b20;
+      border-color: rgba(208, 188, 255, 0.24);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
     }
-    .fallback-title {
-      margin: 0 0 8px;
-      font-size: 1.15rem;
+    .launch-icon {
+      width: 72px;
+      height: 72px;
+      border-radius: 18px;
+      object-fit: cover;
+      margin: 0 auto 14px;
+      display: block;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
+    }
+    .launch-title {
+      margin: 0 0 6px;
+      font-size: 1.2rem;
       font-weight: 700;
     }
-    .fallback-desc {
+    .launch-subtitle {
       margin: 0 0 18px;
       font-size: 0.92rem;
       line-height: 1.45;
       opacity: 0.85;
     }
-    .fallback-actions {
+    .launch-actions {
       display: flex;
       gap: 10px;
       justify-content: center;
       flex-wrap: wrap;
     }
-    .btn-primary {
+    .btn-open-airs {
       display: inline-block;
-      padding: 11px 18px;
+      padding: 12px 22px;
       border-radius: 999px;
       background: #6750a4;
       color: #ffffff;
       text-decoration: none;
-      font-weight: 600;
-      font-size: 0.92rem;
+      font-weight: 700;
+      font-size: 0.95rem;
     }
-    body.airs-dark-mode .btn-primary {
+    body.airs-dark-mode .btn-open-airs {
       background: #d0bcff;
       color: #381e72;
     }
-    .btn-secondary {
-      padding: 11px 16px;
+    .btn-preview-frame {
+      padding: 12px 16px;
       border-radius: 999px;
       border: 1px solid currentColor;
       background: transparent;
       color: inherit;
       font-weight: 600;
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       cursor: pointer;
     }
   </style>
@@ -152,6 +168,11 @@
           var appleIcon = document.getElementById("apple-touch-icon-link");
           if (appleIcon) {
             appleIcon.setAttribute("href", url192);
+          }
+
+          var launchIcon = document.getElementById("launch-panel-icon");
+          if (launchIcon) {
+            launchIcon.setAttribute("src", url192);
           }
 
           var manifestLink = document.getElementById("manifest-link");
@@ -199,50 +220,18 @@
         if (!document.hidden) selaraskanModMalam();
       });
 
-      // Pantau jika iframe gagal memuatkan aplikasi / terkena sekatan atau 404
       window.addEventListener("DOMContentLoaded", function() {
+        var directBtn = document.getElementById("btn-buka-airs");
+        var frameBtn = document.getElementById("btn-lihat-frame");
+        var panel = document.getElementById("launch-panel");
         var iframe = document.getElementById("airsFrame");
-        var panel = document.getElementById("fallback-panel");
-        var directLink = document.getElementById("direct-exec-link");
-        var retryBtn = document.getElementById("retry-iframe-btn");
 
-        if (directLink) {
-          directLink.setAttribute("href", EXEC_URL);
+        if (directBtn) {
+          directBtn.setAttribute("href", EXEC_URL);
         }
-
-        function tunjukFallback() {
-          if (panel) {
-            panel.classList.add("visible");
-          }
-        }
-
-        function sembunyiFallback() {
-          if (panel) {
-            panel.classList.remove("visible");
-          }
-        }
-
-        if (iframe) {
-          iframe.addEventListener("error", tunjukFallback);
-          iframe.addEventListener("load", function() {
-            // Jika selepas 2.5 saat pengguna masih melihat skrin ralat di dalam iframe,
-            // sediakan panel buka terus yang mudah diakses
-            setTimeout(function() {
-              try {
-                var doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
-                if (doc && doc.body && /does not exist|404/i.test(doc.body.innerText || "")) {
-                  tunjukFallback();
-                }
-              } catch (e) {
-                // Cross-origin frame normal; tidak perlu paksa fallback jika tiada ralat
-              }
-            }, 2500);
-          });
-        }
-
-        if (retryBtn && iframe) {
-          retryBtn.addEventListener("click", function() {
-            sembunyiFallback();
+        if (frameBtn && panel && iframe) {
+          frameBtn.addEventListener("click", function() {
+            panel.classList.add("hidden");
             iframe.src = EXEC_URL + "?t=" + Date.now();
           });
         }
@@ -251,30 +240,40 @@
   </script>
 </head>
 <body>
-  <!-- Sistem KKM Dipanggil Secara Tersembunyi (Ghaib) -->
+  <!-- Panel Automatik Buka Sistem A.I.R.S -->
+  <div id="launch-panel" role="dialog" aria-labelledby="launch-title">
+    <div class="launch-card">
+      <img
+        id="launch-panel-icon"
+        class="launch-icon"
+        src="https://raw.githubusercontent.com/AIRS-ETDHPj-ai/A.I.R.S-PWA-Icon/main/A.I.R.S%20192.png"
+        alt="Ikon A.I.R.S">
+      <h1 id="launch-title" class="launch-title">Buka Sistem A.I.R.S</h1>
+      <p class="launch-subtitle">
+        Sistem Pemantauan Asthma Bay ETD. Tekan butang di bawah untuk membuka aplikasi terus tanpa sekatan bingkai.
+      </p>
+      <div class="launch-actions">
+        <a
+          id="btn-buka-airs"
+          class="btn-open-airs"
+          href="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"
+          target="_top"
+          rel="noopener">
+          Buka Sistem A.I.R.S
+        </a>
+        <button id="btn-lihat-frame" class="btn-preview-frame" type="button">
+          Lihat Bingkai
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bingkai Sandaran Sistem KKM -->
   <iframe
     id="airsFrame"
     src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"
     allow="camera; microphone; fullscreen">
   </iframe>
-
-  <!-- Panel Alternatif Jika Iframe Tersekat / Memaparkan Ralat Google Drive -->
-  <div id="fallback-panel" role="dialog" aria-live="polite">
-    <div class="fallback-card">
-      <h2 class="fallback-title">Akses Terus Sistem A.I.R.S</h2>
-      <p class="fallback-desc">
-        Paparan di dalam bingkai menghadapi sekatan atau ralat pemuatan. Buka terus aplikasi A.I.R.S melalui pautan di bawah.
-      </p>
-      <div class="fallback-actions">
-        <a id="direct-exec-link" class="btn-primary" href="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec" target="_top" rel="noopener">
-          Buka Sistem A.I.R.S
-        </a>
-        <button id="retry-iframe-btn" class="btn-secondary" type="button">
-          Cuba Muat Semula
-        </button>
-      </div>
-    </div>
-  </div>
 
   <!-- Pendaftaran Service Worker untuk membolehkan fungsi Install (PWA) -->
   <script>
