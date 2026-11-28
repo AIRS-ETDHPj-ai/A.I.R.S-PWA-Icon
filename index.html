@@ -2,36 +2,135 @@
 <html lang="ms">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>A.I.R.S Asthma Bay</title>
-  
-  <!-- Pautan ke Manifest & Ikon Tuan di GitHub -->
-  <link rel="manifest" href="manifest.json">
-  <meta name="theme-color" content="#0277bd">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A.I.R.S - Asthma Intelligent Response System</title>
+
+  <!-- PWA Meta Tags (Termasuk sokongan moden & keserasian iOS/Android) -->
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="A.I.R.S">
-  <link rel="apple-touch-icon" href="A.I.R.S 192.png">
+  <meta id="meta-theme-color" name="theme-color" content="#6750a4">
 
-  <!-- CSS Untuk Membuang Sempadan Iframe -->
+  <!-- Ikon Apple & Manifest Dinamik -->
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="https://raw.githubusercontent.com/AIRS-ETDHPj-ai/A.I.R.S-PWA-Icon/main/A.I.R.S%20192.png">
+  <link id="manifest-placeholder" rel="manifest">
+
   <style>
-    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background-color: #ffffff; }
-    iframe { width: 100%; height: 100%; border: none; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #f3edf7;
+      transition: background-color 0.25s ease;
+    }
+    body.airs-night-mode {
+      background-color: #141218;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
   </style>
+
+  <script>
+    (function() {
+      var BASE_ICON_URL = "https://raw.githubusercontent.com/AIRS-ETDHPj-ai/A.I.R.S-PWA-Icon/main/";
+      var LIGHT_192 = BASE_ICON_URL + "A.I.R.S%20192.png";
+      var LIGHT_512 = BASE_ICON_URL + "A.I.R.S%20512.png";
+      var DARK_192  = BASE_ICON_URL + "AIRS_Dark%20192.png";
+      var DARK_512  = BASE_ICON_URL + "AIRS_Dark%20512.png";
+
+      function adalahWaktuMalam() {
+        // Waktu malam: 19:00 (7:00 malam) hingga 06:59 (6:59 pagi)
+        var jam = new Date().getHours();
+        return (jam >= 19 || jam < 7);
+      }
+
+      function janaDanSuntikManifest() {
+        var malam = adalahWaktuMalam();
+        var url192 = malam ? DARK_192 : LIGHT_192;
+        var url512 = malam ? DARK_512 : LIGHT_512;
+        var themeCol = malam ? "#381e72" : "#6750a4";
+        var bgCol = malam ? "#141218" : "#f3edf7";
+
+        document.documentElement.classList.toggle("airs-night-mode", malam);
+        if (document.body) {
+          document.body.classList.toggle("airs-night-mode", malam);
+        }
+
+        var metaTheme = document.getElementById("meta-theme-color");
+        if (metaTheme) {
+          metaTheme.setAttribute("content", themeCol);
+        }
+
+        var appleIcon = document.getElementById("apple-touch-icon-link");
+        if (appleIcon) {
+          appleIcon.setAttribute("href", url192);
+        }
+
+        var manifestObj = {
+          "name": "Sistem Pemantauan Asthma Bay ETD",
+          "short_name": "A.I.R.S",
+          "start_url": "./index.html",
+          "scope": "./",
+          "display": "standalone",
+          "background_color": bgCol,
+          "theme_color": themeCol,
+          "icons": [
+            {
+              "src": url192,
+              "sizes": "192x192",
+              "type": "image/png"
+            },
+            {
+              "src": url512,
+              "sizes": "512x512",
+              "type": "image/png"
+            }
+          ]
+        };
+
+        var linkEl = document.getElementById("manifest-placeholder");
+        if (linkEl) {
+          if (linkEl.dataset.blobUrl) {
+            URL.revokeObjectURL(linkEl.dataset.blobUrl);
+          }
+          var blob = new Blob([JSON.stringify(manifestObj)], { type: "application/json" });
+          var blobUrl = URL.createObjectURL(blob);
+          linkEl.dataset.blobUrl = blobUrl;
+          linkEl.setAttribute("href", blobUrl);
+        }
+      }
+
+      // Suntik awal serta kemas kini semula apabila DOM sedia atau tab kembali aktif
+      janaDanSuntikManifest();
+      document.addEventListener("DOMContentLoaded", janaDanSuntikManifest);
+      document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) {
+          janaDanSuntikManifest();
+        }
+      });
+    })();
+  </script>
 </head>
 <body>
-  <!-- Sistem KKM Tuan Dipanggil Secara Tersembunyi (Ghaib) -->
-  <iframe src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOznX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"></iframe>
+  <!-- Sistem KKM Dipanggil Secara Tersembunyi (Ghaib) -->
+  <iframe
+    id="airsFrame"
+    src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPWMp30_MYL54wiTPE/exec"
+    allow="camera; microphone; fullscreen">
+  </iframe>
 
-  <!-- TAMBAHAN WAJIB: Pendaftaran Service Worker untuk membolehkan fungsi Install (PWA) -->
+  <!-- Pendaftaran Service Worker untuk membolehkan fungsi Install (PWA) -->
   <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function() {
-        navigator.serviceWorker.register('sw.js').then(function(registration) {
-          console.log('ServiceWorker berjaya didaftarkan.');
-        }).catch(function(err) {
-          console.log('ServiceWorker gagal didaftarkan: ', err);
-        });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./sw.js").catch(function() {});
       });
     }
   </script>
