@@ -5,14 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>A.I.R.S Asthma Bay</title>
 
-  <!-- Pautan ke Manifest & Ikon di GitHub -->
-  <link id="manifest-link" rel="manifest" href="manifest.json">
+  <!-- Favicon & Ikon PWA (Guna URL penuh supaya tidak jatuh ke root domain) -->
+  <link id="favicon-link" rel="icon" type="image/png" href="https://raw.githubusercontent.com/AIRS-ETDHPj-ai/A.I.R.S-PWA-Icon/main/A.I.R.S%20192.png">
+  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="https://raw.githubusercontent.com/AIRS-ETDHPj-ai/A.I.R.S-PWA-Icon/main/A.I.R.S%20192.png">
+
+  <!-- Pautan ke Manifest Dinamik -->
+  <link id="manifest-link" rel="manifest">
   <meta id="meta-theme-color" name="theme-color" content="#0277bd">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="A.I.R.S">
-  <link id="apple-touch-icon-link" rel="apple-touch-icon" href="A.I.R.S 192.png">
 
   <!-- CSS Untuk Membuang Sempadan Iframe & Tema Malam Automatik -->
   <style>
@@ -37,62 +40,76 @@
 
   <script>
     (function() {
+      var BASE_URL = "https://raw.githubusercontent.com/AIRS-ETDHPj-ai/A.I.R.S-PWA-Icon/main/";
+      var LIGHT_192 = BASE_URL + "A.I.R.S%20192.png";
+      var LIGHT_512 = BASE_URL + "A.I.R.S%20512.png";
+      var DARK_192  = BASE_URL + "AIRS_Dark%20192.png";
+      var DARK_512  = BASE_URL + "AIRS_Dark%20512.png";
+
       function adalahWaktuMalam() {
+        // Waktu malam: 19:00 (7:00 malam) hingga 06:59 (6:59 pagi)
         var jam = new Date().getHours();
         return (jam >= 19 || jam < 7);
       }
 
       function selaraskanModMalam() {
         var malam = adalahWaktuMalam();
+        var url192 = malam ? DARK_192 : LIGHT_192;
+        var url512 = malam ? DARK_512 : LIGHT_512;
+        var themeCol = malam ? "#381e72" : "#0277bd";
+        var bgCol = malam ? "#141218" : "#ffffff";
+
         document.body.classList.toggle("airs-dark-mode", malam);
 
         var metaTheme = document.getElementById("meta-theme-color");
         if (metaTheme) {
-          metaTheme.setAttribute("content", malam ? "#381e72" : "#0277bd");
+          metaTheme.setAttribute("content", themeCol);
+        }
+
+        var faviconEl = document.getElementById("favicon-link");
+        if (faviconEl) {
+          faviconEl.setAttribute("href", url192);
         }
 
         var appleIcon = document.getElementById("apple-touch-icon-link");
         if (appleIcon) {
-          appleIcon.setAttribute("href", malam ? "AIRS_Dark 192.png" : "A.I.R.S 192.png");
+          appleIcon.setAttribute("href", url192);
         }
 
         var manifestLink = document.getElementById("manifest-link");
         if (manifestLink) {
-          if (malam) {
-            var manifestGelap = {
-              "name": "Sistem Pemantauan Asthma Bay ETD",
-              "short_name": "A.I.R.S",
-              "start_url": "./",
-              "display": "standalone",
-              "background_color": "#141218",
-              "theme_color": "#381e72",
-              "icons": [
-                {
-                  "src": "AIRS_Dark 192.png",
-                  "sizes": "192x192",
-                  "type": "image/png"
-                },
-                {
-                  "src": "AIRS_Dark 512.png",
-                  "sizes": "512x512",
-                  "type": "image/png"
-                }
-              ]
-            };
-            if (manifestLink.dataset.blobUrl) {
-              URL.revokeObjectURL(manifestLink.dataset.blobUrl);
-            }
-            var blobUrl = URL.createObjectURL(
-              new Blob([JSON.stringify(manifestGelap)], { type: "application/json" })
-            );
-            manifestLink.dataset.blobUrl = blobUrl;
-            manifestLink.setAttribute("href", blobUrl);
-          } else {
-            manifestLink.setAttribute("href", "manifest.json");
+          var manifestObj = {
+            "name": "Sistem Pemantauan Asthma Bay ETD",
+            "short_name": "A.I.R.S",
+            "display": "standalone",
+            "background_color": bgCol,
+            "theme_color": themeCol,
+            "icons": [
+              {
+                "src": url192,
+                "sizes": "192x192",
+                "type": "image/png"
+              },
+              {
+                "src": url512,
+                "sizes": "512x512",
+                "type": "image/png"
+              }
+            ]
+          };
+
+          if (manifestLink.dataset.blobUrl) {
+            URL.revokeObjectURL(manifestLink.dataset.blobUrl);
           }
+          var blobUrl = URL.createObjectURL(
+            new Blob([JSON.stringify(manifestObj)], { type: "application/json" })
+          );
+          manifestLink.dataset.blobUrl = blobUrl;
+          manifestLink.setAttribute("href", blobUrl);
         }
       }
 
+      selaraskanModMalam();
       window.addEventListener("DOMContentLoaded", selaraskanModMalam);
       document.addEventListener("visibilitychange", function() {
         if (!document.hidden) selaraskanModMalam();
@@ -102,9 +119,12 @@
 </head>
 <body>
   <!-- Sistem KKM Dipanggil Secara Tersembunyi (Ghaib) -->
-  <iframe src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"></iframe>
+  <iframe
+    src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"
+    allow="camera; microphone; fullscreen">
+  </iframe>
 
-  <!-- TAMBAHAN WAJIB: Pendaftaran Service Worker untuk membolehkan fungsi Install (PWA) -->
+  <!-- Pendaftaran Service Worker untuk membolehkan fungsi Install (PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function() {
