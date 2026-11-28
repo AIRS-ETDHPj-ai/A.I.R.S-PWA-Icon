@@ -4,250 +4,32 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>A.I.R.S Asthma Bay</title>
-
-  <link id="manifest-link" rel="manifest" href="manifest.json">
-  <meta id="meta-theme-color" name="theme-color" content="#0277bd">
-  <meta name="mobile-web-app-capable" content="yes">
+  
+  <!-- Pautan ke Manifest & Ikon Tuan di GitHub -->
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#0277bd">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="A.I.R.S">
+  <link rel="apple-touch-icon" href="A.I.R.S 192.png">
 
-  <link id="favicon-link" rel="icon" type="image/png" href="A.I.R.S%20192.png">
-  <link id="apple-icon-link" rel="apple-touch-icon" href="A.I.R.S%20192.png">
-
+  <!-- CSS Untuk Membuang Sempadan Iframe -->
   <style>
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background-color: #ffffff;
-      color: #1c1b1f;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      transition: background-color 0.25s ease, color 0.25s ease;
-    }
-    body.airs-malam {
-      background-color: #141218;
-      color: #e6e1e5;
-    }
-    iframe {
-      width: 100%;
-      height: 100%;
-      border: none;
-      display: block;
-    }
-    #launch-panel {
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 24px;
-      box-sizing: border-box;
-      background: rgba(255, 255, 255, 0.96);
-      backdrop-filter: blur(6px);
-      transition: opacity 0.2s ease, visibility 0.2s ease;
-    }
-    body.airs-malam #launch-panel {
-      background: rgba(20, 18, 24, 0.96);
-    }
-    #launch-panel.hidden {
-      opacity: 0;
-      visibility: hidden;
-      pointer-events: none;
-    }
-    .launch-card {
-      max-width: 440px;
-      width: 100%;
-      padding: 26px 24px;
-      border-radius: 20px;
-      background: #f4f8fb;
-      border: 1px solid rgba(2, 119, 189, 0.22);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.14);
-      text-align: center;
-    }
-    body.airs-malam .launch-card {
-      background: #1d1b20;
-      border-color: rgba(208, 188, 255, 0.25);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
-    }
-    .launch-icon {
-      width: 76px;
-      height: 76px;
-      border-radius: 18px;
-      object-fit: cover;
-      margin: 0 auto 14px;
-      display: block;
-      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
-    }
-    .launch-title {
-      margin: 0 0 6px;
-      font-size: 1.2rem;
-      font-weight: 700;
-    }
-    .launch-desc {
-      margin: 0 0 18px;
-      font-size: 0.92rem;
-      line-height: 1.45;
-      opacity: 0.85;
-    }
-    .launch-actions {
-      display: flex;
-      gap: 10px;
-      justify-content: center;
-      flex-wrap: wrap;
-    }
-    .btn-buka {
-      display: inline-block;
-      padding: 12px 22px;
-      border-radius: 999px;
-      background: #0277bd;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 0.95rem;
-    }
-    body.airs-malam .btn-buka {
-      background: #d0bcff;
-      color: #381e72;
-    }
-    .btn-salin, .btn-bingkai {
-      padding: 12px 16px;
-      border-radius: 999px;
-      border: 1px solid currentColor;
-      background: transparent;
-      color: inherit;
-      font-weight: 600;
-      font-size: 0.88rem;
-      cursor: pointer;
-    }
-    .status-salin {
-      margin-top: 12px;
-      font-size: 0.84rem;
-      min-height: 1.2em;
-      opacity: 0.9;
-    }
+    body, html { margin: 0; padding: 0; height: 100%; overflow: hidden; background-color: #ffffff; }
+    iframe { width: 100%; height: 100%; border: none; }
   </style>
-
-  <script>
-    (function () {
-      var EXEC_URL = "https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec";
-
-      function adalahMalam() {
-        var jam = new Date().getHours();
-        return (jam >= 19 || jam < 7);
-      }
-
-      function kemasKiniModMalam() {
-        var malam = adalahMalam();
-        var ikonAktif = malam ? "AIRS_Dark%20192.png" : "A.I.R.S%20192.png";
-        var warnaTema = malam ? "#381e72" : "#0277bd";
-
-        if (document.body) {
-          document.body.classList.toggle("airs-malam", malam);
-        }
-
-        var metaTheme = document.getElementById("meta-theme-color");
-        if (metaTheme) metaTheme.setAttribute("content", warnaTema);
-
-        var fav = document.getElementById("favicon-link");
-        if (fav) fav.setAttribute("href", ikonAktif);
-
-        var apple = document.getElementById("apple-icon-link");
-        if (apple) apple.setAttribute("href", ikonAktif);
-
-        var panelIcon = document.getElementById("panel-icon");
-        if (panelIcon) panelIcon.setAttribute("src", ikonAktif);
-      }
-
-      kemasKiniModMalam();
-      document.addEventListener("DOMContentLoaded", kemasKiniModMalam);
-      document.addEventListener("visibilitychange", function () {
-        if (!document.hidden) kemasKiniModMalam();
-      });
-
-      document.addEventListener("DOMContentLoaded", function () {
-        var btnBuka = document.getElementById("btn-buka-airs");
-        var btnSalin = document.getElementById("btn-salin-link");
-        var btnBingkai = document.getElementById("btn-lihat-bingkai");
-        var statusEl = document.getElementById("status-salin");
-        var panel = document.getElementById("launch-panel");
-        var iframe = document.getElementById("airsFrame");
-
-        if (btnBuka) {
-          btnBuka.setAttribute("href", EXEC_URL);
-        }
-
-        if (btnSalin) {
-          btnSalin.addEventListener("click", function () {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-              navigator.clipboard.writeText(EXEC_URL).then(function () {
-                if (statusEl) statusEl.textContent = "Pautan A.I.R.S berjaya disalin.";
-              }).catch(function () {
-                if (statusEl) statusEl.textContent = EXEC_URL;
-              });
-            } else if (statusEl) {
-              statusEl.textContent = EXEC_URL;
-            }
-          });
-        }
-
-        if (btnBingkai && panel && iframe) {
-          btnBingkai.addEventListener("click", function () {
-            panel.classList.add("hidden");
-            iframe.src = EXEC_URL + "?t=" + Date.now();
-          });
-        }
-      });
-    })();
-  </script>
 </head>
 <body>
-  <div id="launch-panel" role="dialog" aria-labelledby="panel-title">
-    <div class="launch-card">
-      <img
-        id="panel-icon"
-        class="launch-icon"
-        src="A.I.R.S%20192.png"
-        alt="Ikon A.I.R.S">
-      <h1 id="panel-title" class="launch-title">Buka Sistem A.I.R.S</h1>
-      <p class="launch-desc">
-        Sistem Pemantauan Asthma Bay ETD. Tekan butang di bawah untuk membuka borang A.I.R.S di tab baharu.
-      </p>
-      <div class="launch-actions">
-        <a
-          id="btn-buka-airs"
-          class="btn-buka"
-          href="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"
-          target="_blank"
-          rel="noopener noreferrer">
-          Buka Sistem A.I.R.S
-        </a>
-        <button id="btn-salin-link" class="btn-salin" type="button">
-          Salin Pautan
-        </button>
-        <button id="btn-lihat-bingkai" class="btn-bingkai" type="button">
-          Lihat Bingkai
-        </button>
-      </div>
-      <div id="status-salin" class="status-salin" aria-live="polite"></div>
-    </div>
-  </div>
+  <!-- Sistem KKM Tuan Dipanggil Secara Tersembunyi (Ghaib) -->
+  <iframe src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOznX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"></iframe>
 
-  <iframe
-    id="airsFrame"
-    src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"
-    allow="camera; microphone; fullscreen">
-  </iframe>
-
+  <!-- TAMBAHAN WAJIB: Pendaftaran Service Worker untuk membolehkan fungsi Install (PWA) -->
   <script>
     if ('serviceWorker' in navigator) {
-      window.addEventListener('load', function () {
-        navigator.serviceWorker.register('sw.js').then(function (registration) {
+      window.addEventListener('load', function() {
+        navigator.serviceWorker.register('sw.js').then(function(registration) {
           console.log('ServiceWorker berjaya didaftarkan.');
-        }).catch(function (err) {
+        }).catch(function(err) {
           console.log('ServiceWorker gagal didaftarkan: ', err);
         });
       });
