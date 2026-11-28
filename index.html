@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
   <title>A.I.R.S Asthma Bay</title>
 
-  <!-- Manifest statik kekal utama supaya scope & start_url PWA tidak berubah -->
   <link id="manifest-link" rel="manifest" href="manifest.json">
   <meta id="meta-theme-color" name="theme-color" content="#0277bd">
   <meta name="mobile-web-app-capable" content="yes">
@@ -114,7 +113,7 @@
       background: #d0bcff;
       color: #381e72;
     }
-    .btn-bingkai {
+    .btn-salin, .btn-bingkai {
       padding: 12px 16px;
       border-radius: 999px;
       border: 1px solid currentColor;
@@ -123,6 +122,12 @@
       font-weight: 600;
       font-size: 0.88rem;
       cursor: pointer;
+    }
+    .status-salin {
+      margin-top: 12px;
+      font-size: 0.84rem;
+      min-height: 1.2em;
+      opacity: 0.9;
     }
   </style>
 
@@ -165,12 +170,28 @@
 
       document.addEventListener("DOMContentLoaded", function () {
         var btnBuka = document.getElementById("btn-buka-airs");
+        var btnSalin = document.getElementById("btn-salin-link");
         var btnBingkai = document.getElementById("btn-lihat-bingkai");
+        var statusEl = document.getElementById("status-salin");
         var panel = document.getElementById("launch-panel");
         var iframe = document.getElementById("airsFrame");
 
         if (btnBuka) {
           btnBuka.setAttribute("href", EXEC_URL);
+        }
+
+        if (btnSalin) {
+          btnSalin.addEventListener("click", function () {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(EXEC_URL).then(function () {
+                if (statusEl) statusEl.textContent = "Pautan A.I.R.S berjaya disalin.";
+              }).catch(function () {
+                if (statusEl) statusEl.textContent = EXEC_URL;
+              });
+            } else if (statusEl) {
+              statusEl.textContent = EXEC_URL;
+            }
+          });
         }
 
         if (btnBingkai && panel && iframe) {
@@ -184,7 +205,6 @@
   </script>
 </head>
 <body>
-  <!-- Panel Buka Terus Supaya Tidak Tersekat Jika Bingkai Memaparkan Ralat -->
   <div id="launch-panel" role="dialog" aria-labelledby="panel-title">
     <div class="launch-card">
       <img
@@ -194,32 +214,34 @@
         alt="Ikon A.I.R.S">
       <h1 id="panel-title" class="launch-title">Buka Sistem A.I.R.S</h1>
       <p class="launch-desc">
-        Sistem Pemantauan Asthma Bay ETD. Tekan butang di bawah untuk terus membuka borang A.I.R.S.
+        Sistem Pemantauan Asthma Bay ETD. Tekan butang di bawah untuk membuka borang A.I.R.S di tab baharu.
       </p>
       <div class="launch-actions">
         <a
           id="btn-buka-airs"
           class="btn-buka"
           href="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"
-          target="_top"
-          rel="noopener">
+          target="_blank"
+          rel="noopener noreferrer">
           Buka Sistem A.I.R.S
         </a>
+        <button id="btn-salin-link" class="btn-salin" type="button">
+          Salin Pautan
+        </button>
         <button id="btn-lihat-bingkai" class="btn-bingkai" type="button">
           Lihat Bingkai
         </button>
       </div>
+      <div id="status-salin" class="status-salin" aria-live="polite"></div>
     </div>
   </div>
 
-  <!-- Bingkai Sistem KKM -->
   <iframe
     id="airsFrame"
     src="https://script.google.com/macros/s/AKfycbxYSICpYqUaxOZnX1ZjB5_QTz-DqTXR8H_XjDzG8YFMhQAQtPMWmP3O_MYL54wiTPE/exec"
     allow="camera; microphone; fullscreen">
   </iframe>
 
-  <!-- Pendaftaran Service Worker Untuk PWA -->
   <script>
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', function () {
